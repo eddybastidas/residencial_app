@@ -1,5 +1,5 @@
 import React, { useState, useContext } from "react";
-import { View, Text, TextInput, TouchableOpacity, Modal } from "react-native";
+import { View, Text, TextInput, TouchableOpacity, Modal, Alert } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import styles from "./ApartmentStyles";
 import { AuthContext } from "../../context/AuthContext";
@@ -14,32 +14,50 @@ export default function ApartmentForm({ onClose, apartment = null, mode = "creat
   const [status, setStatus] = useState(apartment?.status ?? "owner_occupied");
 
   const handleSubmit = async () => {
-  try {
+    // Validar campos obligatorios
+    if (!number || !tower || !floor) {
+      Alert.alert("Campos obligatorios", "Debes completar número, torre y piso.");
+      return;
+    }
+
+    // Validar que floor sea un número válido
     const floorInt = parseInt(floor, 10);
-    if (mode === "create") {
-      await createApartment({ number, tower, floor: floorInt, type, status }, token);
-    } else {
-      await updateApartment(apartment.id, { number, tower, floor: floorInt, type, status }, token);
+    if (isNaN(floorInt) || floorInt < 1) {
+      Alert.alert("Error de validación", "El piso debe ser un número mayor a 0.");
+      return;
     }
-    onClose();
-  } catch (err) {
-    // err puede ser un objeto ({error, ...}) o un string
-    let msg = (
-      err?.error ||
-      err?.response?.data?.error || // error en data
-      err?.toString() ||            // por si es string
-      "No se pudo crear el apartamento. Por favor revisa los datos."
-    );
-    // Traducimos errores técnicos a lenguaje claro para usuarios:
-    if (msg.includes("Ya existe un apartamento")) {
-      msg = "Ya existe un apartamento registrado con ese número, torre y piso.";
+
+    try {
+      if (mode === "create") {
+        await createApartment({ number, tower, floor: floorInt, type, status }, token);
+        Alert.alert("¡Listo!", "Apartamento creado correctamente.");
+      } else {
+        await updateApartment(apartment.id, { number, tower, floor: floorInt, type, status }, token);
+        Alert.alert("¡Listo!", "Apartamento actualizado correctamente.");
+      }
+      onClose();
+    } catch (err) {
+      // err puede ser un objeto ({error, ...}) o un string
+      let msg = (
+        err?.error ||
+        err?.response?.data?.error || // error en data
+        err?.message ||
+        err?.toString() ||            // por si es string
+        "No se pudo guardar el apartamento. Por favor revisa los datos."
+      );
+      // Traducimos errores técnicos a lenguaje claro para usuarios:
+      if (msg.includes("Ya existe un apartamento") || msg.includes("already exists")) {
+        msg = "Ya existe un apartamento registrado con ese número, torre y piso.";
+      }
+      if (msg.includes("El piso indicado no existe") || msg.includes("floor")) {
+        msg = "El piso seleccionado no existe en esa torre.";
+      }
+      if (msg.includes("Argument `floor` is missing") || msg.includes("floor is required")) {
+        msg = "El campo 'piso' es obligatorio y debe ser un número válido.";
+      }
+      Alert.alert("¡Atención!", msg);
     }
-    if (msg.includes("El piso indicado no existe")) {
-      msg = "El piso seleccionado no existe en esa torre.";
-    }
-    Alert.alert("¡Atención!", msg);
-  }
-};
+  };
 
   return (
     <Modal visible animationType="slide">

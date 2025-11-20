@@ -36,12 +36,59 @@ export default function PaymentForm({ onClose }) {
   };
 
   const handleSubmit = async () => {
+    // Validar campos obligatorios
+    if (!selectedUser) {
+      Alert.alert("Campo requerido", "Debes seleccionar un usuario.");
+      return;
+    }
+
+    if (!selectedApartment) {
+      Alert.alert("Campo requerido", "Debes seleccionar un apartamento.");
+      return;
+    }
+
+    if (!amount || amount.trim() === "") {
+      Alert.alert("Campo requerido", "Debes ingresar un monto.");
+      return;
+    }
+
+    // Validar que el monto sea un número válido
+    const amountNum = parseFloat(amount);
+    if (isNaN(amountNum) || amountNum <= 0) {
+      Alert.alert("Error de validación", "El monto debe ser un número mayor a 0.");
+      return;
+    }
+
+    if (!dueDate || dueDate.trim() === "") {
+      Alert.alert("Campo requerido", "Debes ingresar una fecha de vencimiento.");
+      return;
+    }
+
+    // Validar formato de fecha (YYYY-MM-DD)
+    const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+    if (!dateRegex.test(dueDate)) {
+      Alert.alert("Error de formato", "La fecha debe tener el formato YYYY-MM-DD (ejemplo: 2024-12-31).");
+      return;
+    }
+
     try {
       await createPayment(
-        { userId: selectedUser, apartmentId: selectedApartment, amount, concept, dueDate },
+        { 
+          userId: selectedUser, 
+          apartmentId: selectedApartment, 
+          amount: amountNum, 
+          concept: concept || "Pago de administración", 
+          dueDate 
+        },
         token
       );
       Alert.alert("¡Listo!", "Pago registrado exitosamente.");
+      // Limpiar formulario
+      setSelectedUser("");
+      setSelectedApartment("");
+      setAmount("");
+      setConcept("Pago de administración");
+      setDueDate("");
       onClose && onClose();
     } catch (err) {
       const msg =

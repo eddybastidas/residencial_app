@@ -1,10 +1,10 @@
-import React, { useState } from "react";
-import { View, Text, Alert, Linking, ActivityIndicator } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import React, { useState } from "react";
+import { ActivityIndicator, Alert, Linking, Text, View } from "react-native";
+import { AuthContext } from "../../context/AuthContext";
+import { login } from "../../services/api";
 import LoginForm from "./LoginForm";
 import styles from "./LoginStyles";
-import { login } from "../../services/api";
-import { AuthContext } from "../../context/AuthContext";
 
 export default function LoginScreen({ navigation }) {
   const [loading, setLoading] = useState(false);
@@ -23,24 +23,39 @@ export default function LoginScreen({ navigation }) {
       setUser(data.user); // <--- ESTO ES LO CRÍTICO: guardar el usuario completo
 
       const { user } = data;
-      const { role } = user;
+      // Normalizar el rol: convertir a minúsculas y eliminar espacios
+      const role = user.role ? user.role.toString().toLowerCase().trim() : "";
+      
+      // Debug: ver qué rol está recibiendo
+      console.log("Rol recibido del backend:", user.role);
+      console.log("Rol normalizado:", role);
+      
       let mensaje = "";
 
       switch (role) {
         case "admin":
+        case "administrador":
           mensaje = `👨‍💼 Bienvenido, ${user.name}\nIngresaste como Administrador.\nGestiona el conjunto, los apartamentos y recibe notificaciones importantes.`;
           break;
         case "owner":
+        case "propietario":
           mensaje = `🏠 ¡Bienvenido, ${user.name}!\nPropietario activo del conjunto.\nPuedes monitorear y administrar tu(s) apartamento(s) fácilmente.`;
           break;
         case "tenant":
+        case "arrendatario":
           mensaje = `🧑‍💼 Hola ${user.name}, bienvenido(a) como Arrendatario.\nAquí podrás consultar tus pagos, reportar mantenimientos y acceder a tus notificaciones.`;
           break;
         case "airbnb_guest":
+        case "airbnbguest":
+        case "huesped":
+        case "huésped":
+        case "huesped_airbnb":
+        case "huésped_airbnb":
           mensaje = `🌎 ¡Bienvenido(a) ${user.name}!\nDisfruta tu experiencia como huésped.\nAccede a información de tu estadía y servicios del conjunto.`;
           break;
         default:
           mensaje = `Hola ${user.name}, tu rol no está reconocido.\nPor favor contacta a soporte.`;
+          console.error("Rol no reconocido:", user.role);
       }
 
       Alert.alert("¡Acceso exitoso!", mensaje);
@@ -48,16 +63,24 @@ export default function LoginScreen({ navigation }) {
       setTimeout(() => {
         switch (role) {
           case "admin":
+          case "administrador":
             navigation.replace("AdminDrawer");
             break;
           case "owner":
-            navigation.replace("OwnerDrawer"); // <--- Asegúrate que sea "OwnerDrawer" y no "OwnerDashboard"
+          case "propietario":
+            navigation.replace("OwnerDrawer");
             break;
           case "tenant":
-            navigation.replace("TenantDashboard");
+          case "arrendatario":
+            navigation.replace("TenantDrawer");
             break;
           case "airbnb_guest":
-            navigation.replace("AirbnbGuestDashboard");
+          case "airbnbguest":
+          case "huesped":
+          case "huésped":
+          case "huesped_airbnb":
+          case "huésped_airbnb":
+            navigation.replace("AirbnbDrawer");
             break;
           default:
             Alert.alert("Error", "Rol no reconocido");

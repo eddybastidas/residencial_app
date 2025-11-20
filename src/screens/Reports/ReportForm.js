@@ -1,16 +1,17 @@
-import React, { useState, useContext } from "react";
+import { Ionicons } from "@expo/vector-icons";
+import { useContext, useState } from "react";
 import {
-  View,
+  Alert,
+  Modal,
   Text,
   TextInput,
   TouchableOpacity,
-  Alert,
-  Modal,
+  View,
 } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
-import styles from "./Styles";
 import { AuthContext } from "../../context/AuthContext";
 import { createDamageReport } from "../../services/api";
+import { notifyReportCreation } from "../../services/notifications";
+import styles from "./Styles";
 
 // Puedes pasar apartmentId como prop si tu lógica lo requiere
 export default function ReportForm({ onClose, apartmentId }) {
@@ -26,7 +27,7 @@ export default function ReportForm({ onClose, apartmentId }) {
       return;
     }
     try {
-      await createDamageReport(
+      const newReport = await createDamageReport(
         {
           title,
           description,
@@ -39,9 +40,36 @@ export default function ReportForm({ onClose, apartmentId }) {
         "¡Enviado!",
         "Tu reporte fue enviado correctamente al administrador."
       );
+      // Notify admin (no bloquea si falla)
+      try {
+        await notifyReportCreation(newReport, token);
+      } catch (notifyErr) {
+        console.error("Error al notificar:", notifyErr);
+        // No mostramos error al usuario, el reporte ya se creó
+      }
+      // Limpiar campos
+      setTitle("");
+      setDescription("");
+      setPriority("low");
       onClose && onClose();
     } catch (err) {
-      Alert.alert("Error", err.error || "No se pudo crear el reporte.");
+      // Manejo específico para el error de apartamento no asociado
+      const errorMessage = err.error || err.message || "";
+      const errorLower = errorMessage.toLowerCase();
+      
+      if (
+        errorLower.includes("apartamento asociado") ||
+        errorLower.includes("no se encontró ningún apartamento") ||
+        errorLower.includes("apartamento no asociado") ||
+        errorLower.includes("no tiene apartamento")
+      ) {
+        Alert.alert(
+          "Apartamento no asignado",
+          "No tienes un apartamento asociado a tu cuenta. Por favor, contacta al administrador para que te asigne un apartamento antes de crear reportes de daño.\n\nEl administrador puede asignarte un apartamento desde la sección de 'Residentes'."
+        );
+      } else {
+        Alert.alert("Error", err.error || "No se pudo crear el reporte.");
+      }
     }
   };
 

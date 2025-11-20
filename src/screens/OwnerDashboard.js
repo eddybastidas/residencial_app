@@ -1,6 +1,5 @@
-import React from "react";
-import { View, Text, StyleSheet, TouchableOpacity, FlatList } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { FlatList, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 const actions = [
   {
@@ -10,10 +9,16 @@ const actions = [
     onPress: (navigation) => navigation.navigate("ReportListScreen"),
   },
   {
+    key: "payments",
+    label: "Mis Pagos",
+    icon: "cash-outline",
+    onPress: (navigation) => navigation.navigate("MyPayments"),
+  },
+  {
     key: "notifications",
     label: "Notificaciones",
     icon: "notifications-outline",
-    onPress: (navigation) => navigation.navigate("OwnerNotificationScreen"),
+    onPress: (navigation) => navigation.navigate("NotificationListScreen"),
   },
 ];
 
@@ -21,9 +26,9 @@ export default function OwnerDashboard({ navigation }) {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Ionicons name="home" size={52} color="#008bb0" style={styles.icon} />
+        <Ionicons name="home" size={52} color="#e6c863" style={styles.icon} />
         <Text style={styles.title}>Panel del Propietario</Text>
-        <Text style={styles.subtitle}>Tus reportes y notificaciones</Text>
+        <Text style={styles.subtitle}>Reportes, pagos y notificaciones</Text>
       </View>
 
       {/* Carrusel horizontal de tarjetas (igual que el admin) */}
@@ -39,7 +44,7 @@ export default function OwnerDashboard({ navigation }) {
             onPress={() => item.onPress(navigation)}
             activeOpacity={0.75}
           >
-            <Ionicons name={item.icon} size={32} color="#008bb0" />
+            <Ionicons name={item.icon} size={32} color="#e6c863" />
             <Text
               style={styles.widgetLabel}
               numberOfLines={1}
@@ -52,11 +57,11 @@ export default function OwnerDashboard({ navigation }) {
       />
 
       <View style={styles.infoCard}>
-        <Ionicons name="information-circle" size={25} color="#2586b8" />
+        <Ionicons name="information-circle" size={25} color="#e6c863" />
         <View style={{ marginLeft: 10 }}>
-          <Text style={styles.cardTitle}>Consejos y novedades</Text>
+          <Text style={styles.cardTitle}>Información importante</Text>
           <Text style={styles.cardText}>
-            Recuerda reportar cualquier novedad y revisar tus notificaciones.
+            Reporta cualquier daño en tu apartamento y revisa tus notificaciones.
           </Text>
         </View>
       </View>
@@ -78,7 +83,7 @@ const styles = StyleSheet.create({
     padding: 8,
     marginBottom: 10,
   },
-  title: { fontSize: 26, fontWeight: "bold", color: "#008bb0", marginBottom: 4 },
+  title: { fontSize: 26, fontWeight: "bold", color: "#004272", marginBottom: 4 },
   subtitle: { fontSize: 17, color: "#5f7796", marginBottom: 22 },
 
   carouselContainer: {
@@ -102,7 +107,7 @@ const styles = StyleSheet.create({
   },
   widgetLabel: {
     marginTop: 7,
-    color: "#008bb0",
+    color: "#004272",
     fontWeight: "600",
     fontSize: 15,
     textAlign: "center",
@@ -120,7 +125,7 @@ const styles = StyleSheet.create({
     shadowRadius: 2,
   },
   cardTitle: {
-    color: "#2586b8",
+    color: "#e6c863",
     fontWeight: "bold",
     fontSize: 15,
   },

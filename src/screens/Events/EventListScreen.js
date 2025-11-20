@@ -6,12 +6,16 @@ import { AuthContext } from "../../context/AuthContext";
 import EventForm from "./EventForm";
 import EventCard from "./EventCard";
 import styles from "./EventStyles";
+import BackButton from "../../components/BackButton";
 
 export default function EventListScreen() {
-  const { token } = useContext(AuthContext);
+  const { token, user } = useContext(AuthContext);
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
+
+  // Solo admins pueden crear eventos
+  const canCreateEvent = user?.role === "admin" || user?.role === "administrador";
 
   useEffect(() => {
     fetchEvents();
@@ -31,12 +35,15 @@ export default function EventListScreen() {
 
   return (
     <View style={styles.container}>
+      <BackButton />
       <Text style={styles.title}>Eventos & mantenimientos</Text>
-      <TouchableOpacity style={styles.formButton} onPress={() => setShowForm(true)}>
-        <Text style={styles.formButtonText}>
-          <Ionicons name="add-circle-outline" size={18} color="#fff" /> Agregar evento
-        </Text>
-      </TouchableOpacity>
+      {canCreateEvent && (
+        <TouchableOpacity style={styles.formButton} onPress={() => setShowForm(true)}>
+          <Text style={styles.formButtonText}>
+            <Ionicons name="add-circle-outline" size={18} color="#fff" /> Agregar evento
+          </Text>
+        </TouchableOpacity>
+      )}
       {showForm && (
         <EventForm
           onClose={() => {

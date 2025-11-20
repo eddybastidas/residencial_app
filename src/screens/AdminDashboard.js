@@ -1,13 +1,14 @@
-import React from "react";
-import { View, Text, StyleSheet, TouchableOpacity, FlatList } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { FlatList, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 const actions = [
   { key: "residents", label: "Residentes", icon: "people-outline", onPress: (navigation) => navigation.navigate("ResidentListScreen") },
   { key: "apartments", label: "Apartamentos", icon: "archive-outline", onPress: (navigation) => navigation.navigate("ApartmentList") },
   { key: "payments", label: "Pagos", icon: "cash-outline", onPress: (navigation) => navigation.navigate("PaymentList") },
   { key: "maintenances", label: "Eventos", icon: "calendar-outline", onPress: (navigation) => navigation.navigate("EventListScreen") },
-  { key: "notificaciones", label: "Notificaciones", icon: "notifications-outline", onPress: () => {} },
+  { key: "reports", label: "Reportes", icon: "document-text-outline", onPress: (navigation) => navigation.navigate("AdminReportListScreen") },
+  { key: "airbnb", label: "Airbnb", icon: "airplane-outline", onPress: (navigation) => navigation.navigate("AirbnbGuestListScreen") },
+  { key: "notificaciones", label: "Notificaciones", icon: "notifications-outline", onPress: (navigation) => navigation.navigate("NotificationListScreen") },
 ];
 
 export default function AdminDashboard({ navigation }) {

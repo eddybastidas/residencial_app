@@ -1,9 +1,10 @@
-import React, { useState, useContext, useEffect } from "react";
-import { View, Text, TextInput, TouchableOpacity, Alert, Modal } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { useContext, useEffect, useState } from "react";
+import { Alert, Modal, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { AuthContext } from "../../context/AuthContext";
 import { createEvent, updateEvent } from "../../services/api";
+import { notifyEventCreation } from "../../services/notifications";
 import styles from "./EventStyles";
-import { Ionicons } from "@expo/vector-icons";
 
 export default function EventForm({ onClose, event, mode = "create", onUpdated }) {
   const { token } = useContext(AuthContext);
@@ -42,10 +43,17 @@ export default function EventForm({ onClose, event, mode = "create", onUpdated }
         onUpdated && onUpdated();
       } else {
         // Crear uno nuevo
-        await createEvent({
+        const newEvent = await createEvent({
           title, description, area, scheduledDate: eventDate, type
         }, token);
         Alert.alert("¡Listo!", "Mantenimiento registrado correctamente.");
+        // Notify tenant and owner (no bloquea si falla)
+        try {
+          await notifyEventCreation(newEvent, token);
+        } catch (notifyErr) {
+          console.error("Error al notificar:", notifyErr);
+          // No mostramos error al usuario, el evento ya se creó
+        }
       }
       onClose && onClose();
     } catch (err) {

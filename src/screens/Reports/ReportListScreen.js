@@ -6,6 +6,7 @@ import ReportCard from "./ReportCard";
 import ReportForm from "./ReportForm";
 import styles from "./Styles";
 import { AuthContext } from "../../context/AuthContext";
+import BackButton from "../../components/BackButton";
 
 export default function ReportListScreen() {
   const { token } = useContext(AuthContext);
@@ -31,6 +32,7 @@ export default function ReportListScreen() {
 
   return (
     <View style={styles.container}>
+      <BackButton />
       <Text style={styles.title}>Reportes de daño</Text>
       <TouchableOpacity style={styles.formButton} onPress={() => setShowForm(true)}>
         <Ionicons name="add-circle-outline" size={18} color="#fff" />

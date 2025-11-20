@@ -1,21 +1,25 @@
-import React from "react";
-import { NavigationContainer } from "@react-navigation/native";
-import { createStackNavigator } from "@react-navigation/stack";
 import {
   createDrawerNavigator,
   DrawerContentScrollView,
   DrawerItem,
 } from "@react-navigation/drawer";
-import LoginScreen from "../screens/Login/LoginScreen";
+import { NavigationContainer } from "@react-navigation/native";
+import { createStackNavigator } from "@react-navigation/stack";
 import AdminDashboard from "../screens/AdminDashboard";
-import OwnerDashboard from "../screens/OwnerDashboard";
-import TenantDashboard from "../screens/TenantDashboard";
+import AdminReportListScreen from "../screens/Reports/AdminReportListScreen";
 import AirbnbGuestDashboard from "../screens/AirbnbGuestDashboard";
+import AirbnbGuestListScreen from "../screens/Airbnb/AirbnbGuestListScreen";
+import MyStayInfoScreen from "../screens/Airbnb/MyStayInfoScreen";
 import ApartmentListScreen from "../screens/Apartment/ApartmentListScreen";
-import PaymentListScreen from "../screens/Payments/PaymentListScreen";
-import ResidentListScreen from "../screens/Residents/ResidentListScreen";
 import EventListScreen from "../screens/Events/EventListScreen";
+import LoginScreen from "../screens/Login/LoginScreen";
+import MyPaymentsScreen from "../screens/Payments/MyPaymentsScreen";
+import NotificationListScreen from "../screens/Notifications/NotificationListScreen";
+import OwnerDashboard from "../screens/OwnerDashboard";
+import PaymentListScreen from "../screens/Payments/PaymentListScreen";
 import ReportListScreen from "../screens/Reports/ReportListScreen";
+import ResidentListScreen from "../screens/Residents/ResidentListScreen";
+import TenantDashboard from "../screens/TenantDashboard";
 
 const Stack = createStackNavigator();
 const Drawer = createDrawerNavigator();
@@ -63,7 +67,21 @@ function AdminDrawer() {
         component={EventListScreen}
         options={{ title: "Eventos" }}
       />
-      {/* Puedes añadir más pantallas aquí */}
+      <Drawer.Screen
+        name="AdminReportListScreen"
+        component={AdminReportListScreen}
+        options={{ title: "Todos los Reportes" }}
+      />
+      <Drawer.Screen
+        name="AirbnbGuestListScreen"
+        component={AirbnbGuestListScreen}
+        options={{ title: "Huéspedes Airbnb" }}
+      />
+      <Drawer.Screen
+        name="NotificationListScreen"
+        component={NotificationListScreen}
+        options={{ title: "Notificaciones" }}
+      />
     </Drawer.Navigator>
   );
 }
@@ -83,11 +101,16 @@ function OwnerDrawer() {
         component={ReportListScreen}
         options={{ title: "Reportes de Daño" }}
       />
-      {/* <Drawer.Screen
-        name="OwnerNotificationScreen"
-        component={OwnerNotificationScreen}
+      <Drawer.Screen
+        name="MyPayments"
+        component={MyPaymentsScreen}
+        options={{ title: "Mis Pagos" }}
+      />
+      <Drawer.Screen
+        name="NotificationListScreen"
+        component={NotificationListScreen}
         options={{ title: "Notificaciones" }}
-      /> */}
+      />
     </Drawer.Navigator>
   );
 }
@@ -101,6 +124,21 @@ function TenantDrawer() {
         component={TenantDashboard}
         options={{ title: "Panel Arrendatario" }}
       />
+      <Drawer.Screen
+        name="ReportListScreen"
+        component={ReportListScreen}
+        options={{ title: "Reportes" }}
+      />
+      <Drawer.Screen
+        name="MyPayments"
+        component={MyPaymentsScreen}
+        options={{ title: "Mis Pagos" }}
+      />
+      <Drawer.Screen
+        name="NotificationListScreen"
+        component={NotificationListScreen}
+        options={{ title: "Notificaciones" }}
+      />
     </Drawer.Navigator>
   );
 }
@@ -112,7 +150,22 @@ function AirbnbDrawer() {
       <Drawer.Screen
         name="AirbnbGuestDashboard"
         component={AirbnbGuestDashboard}
-        options={{ title: "Panel Airbnb" }}
+        options={{ title: "Panel Huésped" }}
+      />
+      <Drawer.Screen
+        name="MyStayInfo"
+        component={MyStayInfoScreen}
+        options={{ title: "Mi Estadía" }}
+      />
+      <Drawer.Screen
+        name="EventListScreen"
+        component={EventListScreen}
+        options={{ title: "Eventos" }}
+      />
+      <Drawer.Screen
+        name="NotificationListScreen"
+        component={NotificationListScreen}
+        options={{ title: "Notificaciones" }}
       />
     </Drawer.Navigator>
   );
@@ -127,8 +180,8 @@ export default function AppNavigator() {
         <Stack.Screen name="Login" component={LoginScreen} />
         <Stack.Screen name="AdminDrawer" component={AdminDrawer} />
         <Stack.Screen name="OwnerDrawer" component={OwnerDrawer} />
-        <Stack.Screen name="TenantDashboard" component={TenantDrawer} />
-        <Stack.Screen name="AirbnbGuestDashboard" component={AirbnbDrawer} />
+        <Stack.Screen name="TenantDrawer" component={TenantDrawer} />
+        <Stack.Screen name="AirbnbDrawer" component={AirbnbDrawer} />
       </Stack.Navigator>
     </NavigationContainer>
   );

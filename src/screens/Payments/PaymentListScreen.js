@@ -5,6 +5,7 @@ import { AuthContext } from "../../context/AuthContext";
 import PaymentCard from "./CardPayment";
 import styles from "./PaymentStyles";
 import PaymentForm from "./PaymentForm";
+import BackButton from "../../components/BackButton";
 
 export default function PaymentListScreen() {
   const { token } = useContext(AuthContext);
@@ -42,6 +43,7 @@ export default function PaymentListScreen() {
 
   return (
   <View style={styles.container}>
+    <BackButton />
     <Text style={styles.title}>Pagos de administración</Text>
     <TouchableOpacity style={styles.formButton} onPress={() => setShowForm(true)}>
       <Text style={styles.formButtonText}>Agregar pago</Text>

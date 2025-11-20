@@ -6,7 +6,8 @@ import ApartmentForm from "./ApartmentForm";
 import ApartmentCard from "./ApartmentCard";
 import styles from "./ApartmentStyles";
 import { getApartments } from "../../services/api";
-import { AuthContext } from "../../context/AuthContext"; 
+import { AuthContext } from "../../context/AuthContext";
+import BackButton from "../../components/BackButton"; 
 
 export default function ApartmentListScreen() {
   const [apartments, setApartments] = useState([]);
@@ -57,6 +58,7 @@ export default function ApartmentListScreen() {
 
   return (
     <View style={styles.container}>
+      <BackButton />
       <Text style={styles.title}>Apartamentos</Text>
 
       {/* Banner/Barra de filtros */}
